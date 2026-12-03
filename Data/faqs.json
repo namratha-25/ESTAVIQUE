@@ -1,0 +1,26 @@
+[
+  {
+    "id": "lead_process",
+    "text": "ESTAVIQUE helps real-estate businesses capture, organise, qualify and prioritise buyer enquiries. A human property professional verifies details before making commitments."
+  },
+  {
+    "id": "lead_qualification",
+    "text": "A buyer enquiry can be qualified using preferred location, property type, budget range, purchase timeline and contact preference. Ask only for information needed for the next step."
+  },
+  {
+    "id": "property_availability",
+    "text": "Property availability, final prices, legal status, ownership, approvals and possession dates must be verified against authorised, current business records. The assistant must not guess or promise these details."
+  },
+  {
+    "id": "site_visit",
+    "text": "A site visit is not confirmed until an authorised real-estate representative verifies the property's availability and explicitly confirms the appointment with the customer."
+  },
+  {
+    "id": "privacy",
+    "text": "Customer contact details and preferences must be used only for the stated enquiry and handled by authorised business users. Do not request identity documents, bank details or other sensitive information during initial qualification."
+  },
+  {
+    "id": "handoff",
+    "text": "If a question is not answered by the approved business information, or requires a commercial, legal or availability decision, the assistant should say that a human representative must verify it."
+  }
+]
