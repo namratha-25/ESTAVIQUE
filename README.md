@@ -1,145 +1,358 @@
-# ESTAVIQUE — AI Lead Intelligence Assistant (Days 1–6)
 
-**Product direction:** Real Estate Intelligence Platform  
-**Tagline:** Intelligence for the Built World.  
-**Initial workflow:** capture and qualify property enquiries, then route them to the right human workflow.
+# ESTAVIQUE
+### Intelligence for the Built World
 
-This repository adapts the AI Agents Workshop Days 1–6 from the Sweet Crumbs bakery case study to ESTAVIQUE. The daily learning progression is preserved:
+**ESTAVIQUE** is an AI-powered real estate intelligence platform designed to streamline property enquiry processing, customer requirement analysis, lead qualification, and property matching.
 
-| Day | Workshop concept | ESTAVIQUE implementation |
-|---|---|---|
-| 1 | First LLM API call | Ask a real-estate enquiry assistant one question |
-| 2 | Prompts, history and Python foundations | Add ESTAVIQUE rules, conversation history, helper functions and error handling |
-| 3 | First LangChain assistant and tests | Build a prompt chain and run a small test suite |
-| 4 | Tools and structured data | Extract a lead profile, validate it with Pydantic and save a lead |
-| 5 | Memory and RAG | Remember separate conversations and retrieve approved FAQs |
-| 6 | Workflows and LangGraph | Route enquiries to FAQ, lead-qualification or fallback paths |
+The platform uses a modular multi-agent architecture to convert unstructured customer enquiries into structured requirements and route them through an intelligent workflow.
 
-## Important scope and safety rules
+---
 
-- This is a learning MVP, not a production CRM.
-- The repository contains no live property inventory. It must not invent listings, prices, availability, ownership, approvals or legal status.
-- The sample FAQs describe ESTAVIQUE's intended workflow, not verified policies of a real estate agency.
-- A site visit is not confirmed until a human representative verifies and confirms it.
-- Use fictional test data while learning. Do not commit real customer data or API keys.
-- Day 7 in the workshop adds VS Code hand-offs and owner approval. This Days 1–6 project intentionally stops before that approval workflow.
+## 1. Problem Statement
 
-## Requirements
+Real estate businesses receive enquiries through multiple channels. Manually understanding customer requirements, qualifying leads, and identifying suitable properties can be time-consuming and inconsistent.
 
-- Python 3.11 or 3.12 recommended
-- VS Code
-- A Groq API key
-- Internet access for model calls and the first ChromaDB embedding-model download
+ESTAVIQUE addresses this challenge through an AI-driven workflow that:
 
-## Setup in VS Code
+- Extracts customer requirements from natural-language enquiries.
+- Identifies essential missing information.
+- Evaluates lead readiness.
+- Matches qualified leads against property inventory.
+- Generates follow-up instructions for incomplete enquiries.
 
-### 1. Open the project
+## 2. Core Features
 
-Unzip the project, then open the `estavique_ai_agent_days_1_to_6` folder in VS Code.
+### AI-Powered Lead Qualification
+- Extracts purchase purpose and property type.
+- Identifies preferred locations and bedroom requirements.
+- Understands customer budget and purchase timeline.
+- Captures additional property preferences.
 
-### 2. Create a virtual environment
+### Intelligent Lead Supervision
+- Evaluates whether essential requirements are available.
+- Separates property-matching readiness from contact completeness.
+- Routes incomplete leads to information collection.
+- Routes qualified leads to property matching.
 
-**macOS / Linux**
+### Property Matching Engine
+- Filters properties by purpose and type.
+- Checks preferred locations and bedroom requirements.
+- Evaluates budget compatibility.
+- Checks availability status.
+- Normalizes equivalent feature descriptions.
+- Calculates feature compatibility scores.
+- Ranks matching properties.
+
+### Workflow Orchestration
+- Uses LangGraph to coordinate the qualification, supervision, and matching stages.
+- Supports conditional routing based on lead completeness.
+
+### API Integration
+- FastAPI backend.
+- Interactive Swagger documentation.
+- Structured JSON request and response formats.
+
+---
+
+## 3. System Architecture
+
+```text
+                 CUSTOMER ENQUIRY
+                         |
+                         v
+                FASTAPI APPLICATION
+                         |
+                         v
+                LEAD QUALIFICATION
+                    (LLM Agent)
+                         |
+                         v
+                  LEAD SUPERVISOR
+                         |
+                  Conditional Routing
+                    /          \
+                   /            \
+                  v              v
+          INCOMPLETE LEAD    QUALIFIED LEAD
+                  |              |
+                  v              v
+          REQUEST MISSING    PROPERTY MATCHING
+          INFORMATION           ENGINE
+                                   |
+                                   v
+                            PROPERTY INVENTORY
+                                   |
+                                   v
+                            FEATURE SCORING
+                                   |
+                                   v
+                             RANKED RESULTS
+                                   |
+                                   v
+                            JSON API RESPONSE
+```
+
+## 4. Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming Language | Python |
+| LLM Integration | LangChain |
+| Workflow Orchestration | LangGraph |
+| LLM Provider | Groq |
+| Additional Provider Support | Gemini, OpenAI, Anthropic |
+| Data Validation | Pydantic |
+| Backend API | FastAPI |
+| API Server | Uvicorn |
+| Property Storage | JSON sample inventory |
+| Testing | Python test modules |
+
+The LLM provider is configurable through environment variables.
+
+## 5. Project Structure
+
+```text
+ESTAVIQUE-Agent/
+|
+├── agents/
+|   ├── lead_qualification.py
+|   ├── lead_supervisor.py
+|   └── property_matching.py
+|
+├── app/
+|   ├── main.py
+|   └── prompts.py
+|
+├── data/
+|   └── properties.json
+|
+├── integrations/
+|   ├── llm.py
+|   └── property_inventory.py
+|
+├── models/
+|   ├── lead.py
+|   └── property.py
+|
+├── tests/
+|   ├── test_llm_connection.py
+|   ├── test_lead_model.py
+|   ├── test_lead_qualification.py
+|   ├── test_lead_supervisor.py
+|   ├── test_property_model.py
+|   ├── test_property_inventory.py
+|   ├── test_property_matching.py
+|   ├── test_lead_workflow.py
+|   └── test_incomplete_lead_route.py
+|
+├── workflows/
+|   └── lead_workflow.py
+|
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+## 6. Installation and Setup
+
+### Prerequisites
+
+- Python 3.12+
+- pip
+- Git
+- Groq API key
+
+### Clone the repository
+
 ```bash
-python3 -m venv .venv
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd ESTAVIQUE-Agent
+```
+
+### Create virtual environment
+
+```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-**Windows PowerShell**
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
+### Install dependencies
 
 ```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Configure the API key
+### Configure environment variables
 
-Copy `.env.example` to `.env`, then replace the placeholder with your own Groq API key.
+Create a `.env` file in the project root.
 
-**Never upload `.env` to GitHub.** It is excluded by `.gitignore`.
+```env
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-20b
+LLM_TEMPERATURE=0.2
 
-### 5. Run each day in order
+GROQ_API_KEY=your_groq_api_key
 
-From the project root:
+GOOGLE_API_KEY=
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+```
+
+Never commit API keys or your `.env` file to GitHub.
+
+### Run the application
 
 ```bash
-python day_01/main.py
-python day_02/main.py
-python day_03/main.py
-python day_04/main.py
-python day_05/main.py
-python day_06/main.py
+python -m uvicorn app.main:app --reload
 ```
 
-Day 5 creates a local ChromaDB directory on first run. Day 4 saves leads to `data/leads.csv` by default.
+Application URL:
 
-## Optional Google Sheets connection (Day 4)
+http://127.0.0.1:8000
 
-The workshop introduces Google Sheets. This project keeps local CSV as the default so the first run does not depend on cloud credentials. To enable Sheets:
+Swagger API documentation:
 
-1. Create a Google Cloud service account and enable the Google Sheets API and Google Drive API.
-2. Download its JSON key securely. Do not commit it.
-3. Share your target Google Sheet with the service account email.
-4. Set `GOOGLE_SERVICE_ACCOUNT_FILE` and `GOOGLE_SHEET_ID` in `.env`.
+http://127.0.0.1:8000/docs
 
-If both variables are configured, Day 4 onwards attempts to append records to the configured sheet. Otherwise, it uses the local CSV file.
+---
 
-## Project structure
+## 7. API Documentation
 
-```text
-estavique_ai_agent_days_1_to_6/
-├── day_01/
-│   ├── main.py
-│   └── README.md
-├── day_02/
-│   ├── main.py
-│   └── README.md
-├── day_03/
-│   ├── main.py
-│   └── README.md
-├── day_04/
-│   ├── main.py
-│   └── README.md
-├── day_05/
-│   ├── main.py
-│   └── README.md
-├── day_06/
-│   ├── main.py
-│   └── README.md
-├── data/
-│   └── faqs.json
-├── tests/
-│   └── day_03_tests.csv
-├── .env.example
-├── .gitignore
-└── requirements.txt
+### GET /
+
+Returns the platform status.
+
+### GET /health
+
+Checks API health.
+
+Example response:
+
+```json
+{
+  "status": "healthy",
+  "service": "ESTAVIQUE API"
+}
 ```
 
-## Troubleshooting
+### POST /leads/process
 
-- **Missing API key:** check that `.env` exists and contains `GROQ_API_KEY=...`.
-- **Model not found:** check the current model name available to your Groq account and update `GROQ_MODEL` in `.env`.
-- **429 / rate limit:** wait and retry; avoid repeatedly running the same request.
-- **Google Sheets error:** leave the two Google Sheets variables blank to use CSV, or verify service-account permissions.
-- **ChromaDB first run is slow:** its default embedding model may need to download once.
-- **PowerShell activation blocked:** use the VS Code terminal with an allowed activation policy, or run the environment's Python executable directly.
+Accepts a customer enquiry and executes the complete lead-processing workflow.
 
-## Completion checklist
+Example request:
 
-- [ ] Day 1 API call works.
-- [ ] Day 2 assistant follows the ESTAVIQUE system rules and retains recent conversation history.
-- [ ] Day 3 tests run and a pass rate is recorded.
-- [ ] Day 4 lead fields are validated and a lead record is saved.
-- [ ] Day 5 separate thread IDs do not mix conversation histories; RAG answers only from the FAQ collection.
-- [ ] Day 6 workflow routes FAQ, lead and unrelated messages to the correct branch.
-- [ ] No API key or real customer data is committed.
+```json
+{
+  "enquiry": "I want to buy a 3 BHK apartment in Rajahmundry with a budget around 80 lakh. I prefer a gated community with parking."
+}
+```
 
-## Next stage
+The response contains:
 
-Day 7: move from a single-process workflow to a VS Code hand-off architecture with validated state, LangGraph checkpointing, and explicit human approval before consequential owner actions.
+- Qualified lead information.
+- Supervisor decision.
+- Workflow status.
+- Matched properties.
+- Feature compatibility scores.
+- Follow-up message when required.
+
+---
+
+## 8. Testing and Validation
+
+The following tests have been executed successfully:
+
+- Lead model validation.
+- Lead qualification and supervision.
+- Property model validation.
+- Property inventory loading.
+- Property matching.
+- Budget and availability filtering.
+- Location and bedroom filtering.
+- Incomplete lead routing.
+- End-to-end API execution.
+- Feature synonym normalization.
+
+### Verified Workflow Scenarios
+
+**Scenario A: Qualified Lead**
+
+Customer provides sufficient property requirements.
+
+Expected result:
+- Lead qualified.
+- Property matching initiated.
+- Matching properties returned.
+- Results ranked by feature compatibility.
+
+**Scenario B: Incomplete Lead**
+
+Customer provides insufficient information.
+
+Expected result:
+- Lead marked incomplete.
+- Property matching skipped.
+- Missing requirements identified.
+- Follow-up message generated.
+
+---
+
+## 9. Data Integrity and Current Limitations
+
+The current property inventory contains fictional sample records for development and testing.
+
+Records marked `sample` must not be interpreted as verified real-world listings.
+
+The current prototype does not yet include:
+
+- Live property database integration.
+- Customer authentication.
+- Persistent lead storage.
+- Production property verification.
+- Frontend dashboard.
+- Automated customer notifications.
+- Human approval and CRM integrations.
+
+Property matching currently uses predefined filtering and feature compatibility rules. It is not a production-grade recommendation model.
+
+---
+
+## 10. Future Development Roadmap
+
+### Phase 1 — Backend Expansion
+- Database integration.
+- Persistent lead management.
+- Improved API architecture.
+
+### Phase 2 — Advanced Intelligence
+- Weighted property ranking.
+- Semantic feature matching.
+- Explainable property recommendations.
+- Better location intelligence.
+
+### Phase 3 — Business Automation
+- Automated follow-ups.
+- Customer communication integrations.
+- Site-visit coordination.
+- Human approval workflows.
+
+### Phase 4 — Enterprise Platform
+- Role-based access control.
+- Multi-tenant architecture.
+- Developer and agency dashboards.
+- Analytics and reporting.
+
+### Phase 5 — Production Deployment
+- Cloud deployment.
+- Monitoring and logging.
+- Security hardening.
+- Real-world pilot validation.
+
+---
+
+## 11. Vision
+
+ESTAVIQUE aims to transform conventional real estate enquiry management into an intelligent, structured, and workflow-driven experience.
+
+**ESTAVIQUE — Intelligence for the Built World.**
